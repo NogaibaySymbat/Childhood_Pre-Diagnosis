@@ -1,0 +1,8 @@
+.DS_Store
+.env
+__pycache__/
+.venv/
+.pytest_cache/
+*.db
+node_modules/
+dist/
