@@ -280,6 +280,69 @@ footer p { max-width: 570px; margin-top: 8px; color: #dfe1ea; }
 .delete-data { padding: 12px 8px; }
 .delete-data p { margin-bottom: 12px; }
 
+/* Assistant */
+.assistant { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--gap); padding-top: 8px; }
+.chat-list { display: flex; flex-direction: column; gap: 10px; padding: 28px 24px; }
+.chat-list > p { margin-top: 20px; }
+.chat-list li { padding: 14px 18px; border-radius: 22px; }
+.chat-list li.current { background: var(--surface); }
+.chat-list li > button:first-child { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; overflow-wrap: anywhere; }
+.chat-list li > button:first-child:hover { color: var(--blue); }
+.chat-list strong { display: block; font-weight: 500; }
+.chat { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 860px; }
+.chat-start { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.chat-start > img { width: 300px; mix-blend-mode: multiply; }
+.chat-start .lead { max-width: 600px; }
+.chat-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); width: 100%; margin-top: 24px; }
+.chat-options button { min-height: 174px; padding: 24px; border: 0; border-radius: 28px; background: var(--surface); text-align: left; transition: background-color 180ms; }
+.chat-options button:hover { background: var(--lavender); }
+.chat-options .blue { background: var(--blue); }
+.chat-options .blue:hover { background: var(--blue-dark); }
+.chat-options svg { color: var(--blue); }
+.chat-options .blue svg { color: #fff; }
+.chat-options h3 { margin: 30px 0 8px; }
+.messages { display: flex; flex-direction: column; gap: 20px; }
+.bubble { padding: 28px; border-radius: 28px; background: var(--surface); }
+.bubble .pills { margin-top: 20px; }
+.bubble.alarm { background: var(--red-soft); }
+.bubble.mine { align-self: flex-end; max-width: min(520px, 90%); padding: 16px 24px; background: var(--blue); color: #fff; overflow-wrap: anywhere; }
+.bubble.with-photo { width: 320px; padding: 10px; }
+.with-photo img { width: 100%; height: 186px; border-radius: 20px; object-fit: cover; }
+.with-photo p { padding: 12px 14px 6px; }
+.photo-check { display: grid; grid-template-columns: 320px 1fr; align-items: center; gap: 32px; }
+.photo-check img { width: 100%; height: 320px; border-radius: 24px; object-fit: cover; }
+.photo-check > div { display: grid; gap: 18px; }
+.photo-check .bar { background: var(--line); }
+.safety { margin-bottom: 8px; color: var(--red-dark); font-weight: 500; }
+.bubble h3 + .muted { margin-top: 10px; }
+.skin-result h2 { font-size: 36px; }
+.skin-result > .muted { margin: 12px 0 20px; }
+.alarm-note { margin-bottom: 20px; padding: 14px 20px; border-radius: 18px; background: var(--red-soft); font-weight: 500; }
+.skin-result ol { display: grid; gap: 20px; }
+.skin-result .match-head { margin-bottom: 10px; }
+.skin-result .match-head h3 { font-size: 17px; }
+.advice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: 24px; }
+.advice > div { padding: 24px; border-radius: 24px; }
+.advice ul { display: grid; gap: 12px; margin-top: 14px; }
+.composer { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px solid var(--line); border-radius: 100px; background: var(--surface); }
+.composer:focus-within { border-color: var(--blue); }
+.composer input { flex: 1; min-width: 0; height: 54px; border: 0; outline: 0; background: none; }
+.composer button { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; height: 54px; border: 0; border-radius: 100px; }
+.add-photo { padding: 0 20px; background: var(--lavender); color: var(--blue-dark); font-weight: 500; }
+.send { width: 54px; background: var(--blue); color: #fff; }
+.send:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.photo-dialog { width: min(900px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: var(--radius); color: var(--ink); }
+.photo-dialog[open] { display: grid; grid-template-columns: 400px 1fr; gap: 36px; }
+.photo-dialog::backdrop { background: rgb(37 38 43 / 52%); }
+.photo-dialog img { width: 100%; height: 400px; border-radius: 24px; object-fit: cover; }
+.photo-dialog form { display: flex; flex-direction: column; }
+.photo-dialog h2 { font-size: 36px; }
+.photo-dialog ul { display: grid; gap: 12px; margin: 20px 0; font-size: 18px; }
+.photo-dialog li { display: flex; align-items: center; gap: 12px; }
+.photo-dialog li svg { color: var(--blue); }
+.photo-dialog .input { flex: none; border-color: var(--muted); }
+.photo-dialog .small { margin: 8px 0 20px; }
+
 @media (max-width: 1360px) {
   .hero { grid-template-columns: 1fr 1fr; }
   .hero-copy { padding-top: 40px; }
@@ -334,6 +397,18 @@ footer p { max-width: 570px; margin-top: 8px; color: #dfe1ea; }
   .chip span { min-height: 48px; padding: 12px 18px; }
   .emergency .card { min-height: 0; gap: 24px; }
   .emergency-number { font-size: 150px; }
+  .assistant, .photo-check, .photo-dialog[open], .advice, .chat-options { grid-template-columns: minmax(0, 1fr); }
+  .chat-list { order: 2; }
+  .chat { min-height: 0; }
+  .chat-start > img { width: 200px; }
+  .chat-options button { min-height: 0; }
+  .chat-options h3 { margin-top: 14px; }
+  .add-photo { width: 54px; padding: 0; }
+  .add-photo span { display: none; }
+  .photo-check, .photo-dialog[open] { gap: 20px; }
+  .photo-check img, .photo-dialog img { height: 220px; }
+  .photo-dialog { padding: 20px; }
+  .bubble { padding: 20px; }
   .booked > section { min-height: 560px; }
   .booked img { width: 280px; bottom: 90px; }
 }
@@ -341,6 +416,8 @@ footer p { max-width: 570px; margin-top: 8px; color: #dfe1ea; }
 @media (max-width: 560px) {
   .steps, .fields, .result-main { grid-template-columns: 1fr; }
   .actions .button { flex: 1 1 auto; }
+  .chart text { font-size: 32px; }
+  .chart .axis { font-size: 28px; }
   .doctor-option { flex-wrap: wrap; gap: 12px; }
   .doctor-option img { width: 60px; height: 60px; border-radius: 16px; }
   .doctor-option strong { font-size: 18px; }

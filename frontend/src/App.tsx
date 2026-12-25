@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { CheckProvider } from "./CheckContext";
 import { Navigation } from "./components/Navigation";
 import { Analysis } from "./pages/Analysis";
+import { Assistant } from "./pages/Assistant";
 import { Booked } from "./pages/Booked";
 import { ChildStep } from "./pages/ChildStep";
 import { Doctors } from "./pages/Doctors";
@@ -32,6 +33,7 @@ export function App() {
           <Route path="/check/analysis" element={<Analysis />} />
           <Route path="/check/result" element={<Result />} />
           <Route path="/emergency" element={<Emergency />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/doctors" element={<Doctors />} />
           <Route path="/booked" element={<Booked />} />
           <Route path="/record" element={<Record />} />
