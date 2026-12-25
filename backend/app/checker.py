@@ -8,6 +8,7 @@ from .models import Child, CheckRequest, SkinCheckRequest
 KNOWLEDGE = json.loads(
     (Path(__file__).parent / "data" / "knowledge.json").read_text(encoding="utf-8")
 )
+DANGER_SIGNS = {sign["id"]: sign["text"] for sign in KNOWLEDGE["danger_signs"]}
 SYMPTOMS = {s["id"]: s for group in KNOWLEDGE["symptom_groups"] for s in group["symptoms"]}
 LEVELS = ("home", "soon", "today", "emergency")
 FEVER_FROM = 38.0
@@ -90,7 +91,9 @@ def holds(condition, child, facts):
     return condition in facts
 
 
-def assess_urgency(child, facts):
+def assess_urgency(child, facts, danger_signs=()):
+    if danger_signs:
+        return "emergency", [DANGER_SIGNS[sign] for sign in danger_signs]
     matched = [
         rule for rule in KNOWLEDGE["urgency_rules"]
         if all(holds(condition, child, facts) for condition in rule["when"])
@@ -185,8 +188,10 @@ def validate_answers(questions, answers):
 def run_check(request: CheckRequest):
     child = request.child
     validate_answers(questions_for(child, request.symptoms), request.answers)
+    if set(request.danger_signs) - DANGER_SIGNS.keys():
+        raise InvalidCheck({"danger_signs": "Choose signs from the list."})
     facts = facts_for(child, request.symptoms, request.answers)
-    level, reasons = assess_urgency(child, facts)
+    level, reasons = assess_urgency(child, facts, request.danger_signs)
     subject, _, possessive = PRONOUNS[child.sex]
     title, text = URGENCY_TEXT[level]
     if level != "emergency":

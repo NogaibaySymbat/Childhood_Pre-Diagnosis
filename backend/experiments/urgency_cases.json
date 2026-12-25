@@ -1,0 +1,141 @@
+{
+ "review_status": "Expected levels were taken from the cited guidance by the team. Clinician review is pending.",
+ "note": "Questions that a case does not list get the answer that reports no problem.",
+ "cases": [
+  {
+   "id": "HU-1",
+   "age_months": 2,
+   "temperature_c": 38.0,
+   "symptoms": [
+    "cough"
+   ],
+   "answers": {},
+   "danger_signs": [],
+   "expected": "emergency",
+   "source": "NICE NG143: under 3 months, 38 °C or more"
+  },
+  {
+   "id": "HU-2",
+   "age_months": 30,
+   "temperature_c": 39.2,
+   "symptoms": [
+    "fever",
+    "rash"
+   ],
+   "answers": {
+    "rash_fades": "no"
+   },
+   "danger_signs": [],
+   "expected": "emergency",
+   "source": "NICE NG143 and NG240: rash that does not fade"
+  },
+  {
+   "id": "HU-3",
+   "age_months": 14,
+   "temperature_c": 38.4,
+   "symptoms": [
+    "cough",
+    "fever"
+   ],
+   "answers": {},
+   "danger_signs": [
+    "breathing"
+   ],
+   "expected": "emergency",
+   "source": "NICE NG143: severe breathing difficulty"
+  },
+  {
+   "id": "HU-4",
+   "age_months": 10,
+   "temperature_c": 37.9,
+   "symptoms": [
+    "diarrhoea"
+   ],
+   "answers": {
+    "drinking": "hardly"
+   },
+   "danger_signs": [
+    "hard_to_wake"
+   ],
+   "expected": "emergency",
+   "source": "NICE NG143: does not wake, or falls asleep again at once"
+  },
+  {
+   "id": "HU-5",
+   "age_months": 48,
+   "temperature_c": 38.9,
+   "symptoms": [
+    "fever",
+    "headache"
+   ],
+   "answers": {},
+   "danger_signs": [
+    "stiff_neck"
+   ],
+   "expected": "emergency",
+   "source": "NICE NG240: stiff neck with fever"
+  },
+  {
+   "id": "CT-1",
+   "age_months": 36,
+   "temperature_c": 37.8,
+   "symptoms": [
+    "ear_pain"
+   ],
+   "answers": {},
+   "danger_signs": [],
+   "expected": "today",
+   "source": "WHO IMCI: ear problem without danger signs"
+  },
+  {
+   "id": "CT-2",
+   "age_months": 24,
+   "temperature_c": 37.2,
+   "symptoms": [
+    "diarrhoea"
+   ],
+   "answers": {},
+   "danger_signs": [],
+   "expected": "home",
+   "source": "NICE CG84: no danger or dehydration sign"
+  },
+  {
+   "id": "CT-3",
+   "age_months": 5,
+   "temperature_c": 39.0,
+   "symptoms": [
+    "fever"
+   ],
+   "answers": {},
+   "danger_signs": [],
+   "expected": "today",
+   "source": "NICE NG143: age 3 to 6 months, 39 °C or more"
+  },
+  {
+   "id": "CT-4",
+   "age_months": 24,
+   "temperature_c": 37.8,
+   "symptoms": [
+    "cough"
+   ],
+   "answers": {},
+   "danger_signs": [],
+   "expected": "home",
+   "source": "NICE NG143: no amber or red sign"
+  },
+  {
+   "id": "CT-5",
+   "age_months": 20,
+   "temperature_c": 37.8,
+   "symptoms": [
+    "rash"
+   ],
+   "answers": {
+    "rash_fades": "unsure"
+   },
+   "danger_signs": [],
+   "expected": "today",
+   "source": "Team safety assumption: unsure whether the rash fades"
+  }
+ ]
+}

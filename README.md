@@ -40,6 +40,12 @@ Run the tests:
 cd backend && .venv/bin/pytest
 ```
 
+Run the PA2 urgency experiment:
+
+```bash
+cd backend && .venv/bin/python -m experiments.urgency
+```
+
 ## How it works
 
 | Part | Technology | Location |

@@ -27,6 +27,7 @@ class QuestionsRequest(Strict):
 
 class CheckRequest(QuestionsRequest):
     answers: dict[str, str]
+    danger_signs: list[str] = []
 
 
 class SkinCheckRequest(Strict):
