@@ -1,20 +1,53 @@
 # PreDiagnose
 
-A web app that helps caregivers describe a child's symptoms. It suggests up to three possible conditions and shows how soon to see a doctor.
+**Development of an Intelligent Platform for Preliminary Diagnosis of Childhood Diseases**
 
-This is a student demo. The results are preliminary and do not replace a doctor. In an emergency in Kazakhstan, call 103 or 112.
+Capstone project, group SE-2402.
 
-## Pedira design prototype
+> This is a student project. The results are preliminary and do not replace a doctor. In an emergency in Kazakhstan, call 103 or 112.
 
-[Open the Pedira prototype in Figma](https://www.figma.com/design/c1WszBy6fnStNSavGIX0n4/Pedira-%E2%80%93-Childhood-Pre-Diagnosis-Platform--Demo-Prototype-?node-id=0-1).
+## About the project
 
-The prototype shows the child details, symptoms, follow-up questions and results screens. It also illustrates an emergency state, simulated booking, a sample health record and the assistant photo flow. The interface uses the name **PreDiagnose**.
+When a child gets sick, parents often cannot tell how serious the symptoms are. PreDiagnose helps them describe the symptoms, shows how soon the child needs a doctor and suggests up to three possible conditions.
 
-## Run the site
+The platform is for parents and caregivers of children under 18.
+
+## Features
+
+- **Symptom check.** The caregiver enters the child's age, weight, temperature and symptoms, then answers follow-up questions.
+- **Urgency level.** The result is one of four levels: emergency, see a doctor today, see a doctor soon, or care at home.
+- **Possible conditions.** The platform compares the answers with 14 common childhood conditions, such as influenza, croup, pneumonia and chickenpox.
+- **Skin check.** The caregiver adds a photo and describes the rash. The description gives the result, not the photo.
+- **Family account.** One parent account holds several children, each with a profile and a health record.
+- **Doctor booking.** The caregiver can choose a doctor and a time. Doctors in this demo are fictional.
+- **Assistant.** A chat answers common questions in English and Russian.
+
+## How it works
+
+1. The caregiver describes the child and the symptoms.
+2. The platform looks for danger signs, such as trouble breathing.
+3. Urgency rules decide how soon the child needs a doctor.
+4. A separate step ranks the possible conditions.
+5. The caregiver sees the result with reasons and care advice.
+
+The platform uses a rule-based engine, not a trained AI model, so each urgency level can be explained. The urgency level never depends on the condition ranking.
+
+## Technologies
+
+| Part | Technology | Location |
+|---|---|---|
+| Frontend | React, TypeScript, Vite | `frontend/src` |
+| Backend | Python, FastAPI | `backend/app` |
+| Database | PostgreSQL | `backend/app/storage.py` |
+| Rule engine | Python | `backend/app/checker.py` |
+| Medical rules | JSON | `backend/app/data/knowledge.json` |
+| Tests | pytest, GitHub Actions | `backend/tests` |
+
+## Run the project
 
 You need Python 3.12, Node.js 24 and a running PostgreSQL 16 or later.
 
-Install and build once:
+Install and build:
 
 ```bash
 cd frontend && npm ci && npm run build && cd ..
@@ -22,7 +55,7 @@ python3 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements-dev.txt
 ```
 
-Create the site's database and a separate one for the tests:
+Create the databases and the settings file:
 
 ```bash
 createdb prediagnose
@@ -38,13 +71,11 @@ Start the site and open <http://127.0.0.1:8000>:
 backend/.venv/bin/uvicorn app.main:app --app-dir backend
 ```
 
-## Develop
+The API documentation is at <http://127.0.0.1:8000/docs>.
 
-Run the API and the frontend in two terminals. Vite opens the site at <http://localhost:5173> and reloads it after each change.
+## Develop and test
 
-```bash
-backend/.venv/bin/uvicorn app.main:app --app-dir backend --reload
-```
+Add `--reload` to the command above to restart the API after each change. Run the frontend in a second terminal and open <http://localhost:5173>:
 
 ```bash
 npm --prefix frontend run dev
@@ -56,42 +87,27 @@ Run the tests. They erase the `prediagnose_test` database each time:
 cd backend && .venv/bin/pytest
 ```
 
-Run the PA2 urgency experiment:
+Run the urgency experiment:
 
 ```bash
 cd backend && .venv/bin/python -m experiments.urgency
 ```
 
-## PA2 documentation
+## Privacy
 
-The [PA2 design-review package](docs/pa2/README.md) contains the requirements, backlog, architecture, design decisions, risks, sprint plan and traceability.
-
-The [proof-of-concept report](docs/pa2/F-proof-of-concept.md) records 20 matching API runs on synthetic cases and 60 passing backend tests. The [repository index](docs/pa2/README.md) explains where the current demo differs from the PA2 scope.
-
-## How it works
-
-| Part | Technology | Location |
-|---|---|---|
-| Site | React, TypeScript, Vite | `frontend/src` |
-| API | Python, FastAPI | `backend/app/main.py` |
-| Medical rules | JSON data | `backend/app/data/knowledge.json` |
-| Rule engine | Python | `backend/app/checker.py` |
-| Accounts and children | Python, FastAPI | `backend/app/accounts.py`, `backend/app/children.py` |
-| Storage | PostgreSQL | `backend/app/storage.py` |
-
-The API documentation is at `/docs` while the server runs.
-
-- **Urgency and conditions are separate.** Urgency rules never depend on the condition ranking.
-- **A check is not stored** until the caregiver saves it or books a visit with it.
-- **Photos stay on the device.** The browser checks light and sharpness. The caregiver's description gives the result.
-- **The assistant uses keyword rules** in English and Russian. It does not call an AI service.
-- **A parent account holds several children.** Each child has a profile and a health record. The age comes from the birth date.
-- **Guests can use the site too.** A cookie links their data to one browser. The data moves to the account when they sign up or sign in.
-- **Passwords are stored as salted scrypt hashes.** Five wrong attempts block an email for 15 minutes.
+- Photos stay on the caregiver's device.
+- A check is saved only when the caregiver saves it or books a visit with it.
+- Passwords are stored as salted hashes. Five wrong attempts block an email for 15 minutes.
 
 ## Limits
 
 - Students wrote the medical rules from public guidance. No clinician has reviewed them.
 - Doctors, names and free times are fictional. No message is sent to a clinic.
-- The site sends no email, so a forgotten password cannot be reset.
+- A forgotten password cannot be reset, because the site sends no email.
 - A public release needs HTTPS, encrypted storage, email confirmation and a legal review.
+
+## Team
+
+- Aruzhan Sabyr
+- Symbat Nogaibay
+- Zhanat Sagynbayeva
