@@ -56,6 +56,10 @@ Run the PA2 urgency experiment:
 cd backend && .venv/bin/python -m experiments.urgency
 ```
 
+## PA2 documentation
+
+See the [PA2 design-review package](docs/pa2/README.md).
+
 ## How it works
 
 | Part | Technology | Location |
