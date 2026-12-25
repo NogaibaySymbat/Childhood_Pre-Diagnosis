@@ -54,6 +54,15 @@ def test_answers_raise_urgency(symptoms, answers, expected):
     assert level(symptoms, answers, temperature_c=37) == expected
 
 
+@pytest.mark.parametrize("symptom,question,age", [
+    ("rash", "rash_fades", 62), ("wheezing", "breathing_fast", 62),
+    ("cough", "breathing_fast_infant", 14), ("vomiting", "keeps_fluids", 62),
+    ("diarrhoea", "blood_in_stool", 62), ("tummy_pain", "severe_pain", 62),
+])
+def test_unsure_about_a_safety_question_means_a_doctor_today(symptom, question, age):
+    assert level([symptom], {question: "unsure"}, age_months=age, temperature_c=37) == "today"
+
+
 def test_a_measured_fever_counts_even_when_it_is_not_selected():
     assert level(["cough"], temperature_c=39) == "soon"
 

@@ -123,12 +123,30 @@
   }
  ],
  "danger_signs": [
-  "Struggling to breathe",
-  "Blue, grey or very pale lips or skin",
-  "A rash that does not fade when pressed",
-  "A seizure",
-  "Very hard to wake or confused",
-  "A stiff neck with fever"
+  {
+   "id": "breathing",
+   "text": "Struggling to breathe"
+  },
+  {
+   "id": "skin_color",
+   "text": "Blue, grey or very pale lips or skin"
+  },
+  {
+   "id": "rash_stays",
+   "text": "A rash that does not fade when pressed"
+  },
+  {
+   "id": "seizure",
+   "text": "A seizure"
+  },
+  {
+   "id": "hard_to_wake",
+   "text": "Very hard to wake or confused"
+  },
+  {
+   "id": "stiff_neck",
+   "text": "A stiff neck with fever"
+  }
  ],
  "questions": [
   {
@@ -867,11 +885,27 @@
   },
   {
    "when": [
+    "blood_in_stool=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear whether there is blood in the stool",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
     "severe_pain=yes"
    ],
    "level": "today",
    "reason": "Severe or localized tummy pain",
    "source": "NICE CG84"
+  },
+  {
+   "when": [
+    "severe_pain=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear how severe the pain is",
+   "source": "Team safety assumption"
   },
   {
    "when": [

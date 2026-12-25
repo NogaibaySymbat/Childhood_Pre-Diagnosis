@@ -41,7 +41,7 @@ export interface CheckResult {
 }
 export interface Catalog {
   symptom_groups: { title: string; symptoms: { id: string; label: string; text: string }[] }[];
-  danger_signs: string[];
+  danger_signs: { id: string; text: string }[];
   skin_features: { id: string; label: string; options: [string, string][] }[];
 }
 

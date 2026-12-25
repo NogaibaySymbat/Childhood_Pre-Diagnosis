@@ -54,7 +54,7 @@ export function SymptomsStep() {
           <aside className="card danger danger-card">
             <Icon name="warning" size={36} />
             <h3>Is any of this happening now?</h3>
-            <ul>{catalog.danger_signs.map((sign) => <li key={sign}>{sign}</li>)}</ul>
+            <ul>{catalog.danger_signs.map((sign) => <li key={sign.id}>{sign.text}</li>)}</ul>
             <Link className="button red" to="/emergency">Yes, get help now</Link>
           </aside>
           <div className="actions">
