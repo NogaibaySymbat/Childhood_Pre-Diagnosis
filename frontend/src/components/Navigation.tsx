@@ -1,10 +1,11 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 export function Navigation() {
+  const inCheck = useLocation().pathname.startsWith("/check");
   return (
     <header className="navigation">
       <nav aria-label="Main">
-        <NavLink to="/check/child">Symptom check</NavLink>
+        <Link to="/check/child" className={inCheck ? "active" : ""}>Symptom check</Link>
         <NavLink to="/assistant">AI assistant</NavLink>
         <NavLink to="/doctors">Doctors</NavLink>
         <NavLink to="/record">Health record</NavLink>
