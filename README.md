@@ -4,6 +4,12 @@ A web app that helps caregivers describe a child's symptoms. It suggests up to t
 
 This is a student demo. The results are preliminary and do not replace a doctor. In an emergency in Kazakhstan, call 103 or 112.
 
+## Pedira design prototype
+
+[Open the Pedira prototype in Figma](https://www.figma.com/design/c1WszBy6fnStNSavGIX0n4/Pedira-%E2%80%93-Childhood-Pre-Diagnosis-Platform--Demo-Prototype-?node-id=0-1).
+
+The prototype shows the child details, symptoms, follow-up questions and results screens. It also illustrates an emergency state, simulated booking, a sample health record and the assistant photo flow. The interface uses the name **PreDiagnose**.
+
 ## Run the site
 
 You need Python 3.12, Node.js 24 and a running PostgreSQL 16 or later.
@@ -58,7 +64,9 @@ cd backend && .venv/bin/python -m experiments.urgency
 
 ## PA2 documentation
 
-See the [PA2 design-review package](docs/pa2/README.md).
+The [PA2 design-review package](docs/pa2/README.md) contains the requirements, backlog, architecture, design decisions, risks, sprint plan and traceability.
+
+The [proof-of-concept report](docs/pa2/F-proof-of-concept.md) records 20 matching API runs on synthetic cases and 60 passing backend tests. The [repository index](docs/pa2/README.md) explains where the current demo differs from the PA2 scope.
 
 ## How it works
 
