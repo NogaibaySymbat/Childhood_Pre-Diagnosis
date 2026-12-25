@@ -4,12 +4,14 @@ import { api, capitalize, errorText } from "../api";
 import { requestFrom, useCheck } from "../CheckContext";
 import { Stepper } from "../components/Stepper";
 import { Bullets, ErrorNote, MatchRow, PageHead } from "../components/ui";
+import { useFamily } from "../FamilyContext";
 
 export function Result() {
   const { check, update } = useCheck();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const { result, saved } = check;
+  const { result, savedChildId } = check;
+  const { reload } = useFamily();
   const request = requestFrom(check);
   if (!result || !request) return <Navigate to="/check/child" replace />;
   if (result.urgency.level === "emergency") return <Navigate to="/emergency" replace />;
@@ -18,8 +20,9 @@ export function Result() {
     setBusy(true);
     setError("");
     try {
-      await api("/record/checks", "POST", request);
-      update({ saved: true });
+      const { child_id } = await api<{ child_id: number }>("/record/checks", "POST", request);
+      update({ savedChildId: child_id });
+      reload();
     } catch (reason) {
       setError(errorText(reason));
     } finally {
@@ -73,8 +76,8 @@ export function Result() {
         </aside>
         <div className="actions start">
           <Link className="button outline" to="/check/questions">Change answers</Link>
-          {saved ? (
-            <Link className="button outline" to="/record">Saved. Open health record</Link>
+          {savedChildId ? (
+            <Link className="button outline" to={`/children/${savedChildId}`}>Saved. Open health record</Link>
           ) : (
             <button className="button outline" onClick={save} disabled={busy}>Save to health record</button>
           )}

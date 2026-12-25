@@ -6,6 +6,7 @@ import { Icon } from "../components/icons";
 import { PhotoDialog } from "../components/PhotoDialog";
 import { SkinCheck, type SkinRequest } from "../components/SkinCheck";
 import { ErrorNote, MatchRow } from "../components/ui";
+import { useFamily } from "../FamilyContext";
 import { photoError } from "../photo";
 import { useLoad } from "../useLoad";
 
@@ -42,7 +43,10 @@ export function Assistant() {
   // Photos exist only while this page is open.
   const [photos, setPhotos] = useState<Record<number, string>>({});
   const [activePhoto, setActivePhoto] = useState("");
-  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const { family, reload: reloadFamily } = useFamily();
+  const children = family?.children ?? [];
+  // Message id to the child whose record holds the result.
+  const [savedFor, setSavedFor] = useState<Record<number, number>>({});
   const fileInput = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const childName = check.child?.name ?? "Your child";
@@ -133,15 +137,16 @@ export function Assistant() {
     setMessages((current) => [...current, ...added]);
   });
 
-  const saveSkin = (id: number, request: SkinRequest) => attempt(async () => {
-    await api("/record/skin-checks", "POST", request);
-    setSavedIds((current) => [...current, id]);
+  const saveSkin = (id: number, request: SkinRequest, childId: number) => attempt(async () => {
+    await api("/record/skin-checks", "POST", { ...request, child_id: childId });
+    setSavedFor((current) => ({ ...current, [id]: childId }));
+    reloadFamily();
   });
 
   const pickPhoto = () => fileInput.current?.click();
 
   function startCheck(symptoms: string[] = []) {
-    update({ symptoms: [...new Set([...check.symptoms, ...symptoms])], result: undefined, saved: false });
+    update({ symptoms: [...new Set([...check.symptoms, ...symptoms])], result: undefined, savedChildId: undefined });
     navigate("/check/child");
   }
 
@@ -177,8 +182,10 @@ export function Assistant() {
           </div>
           <div className="pills">
             <Link className="button primary" to={`/doctors${data.conditions[0] ? `?condition=${data.conditions[0].id}` : ""}`}>Book a doctor</Link>
-            {savedIds.includes(m.id) ? <Link className="button outline" to="/record">Saved. Open health record</Link>
-              : <button className="button outline" disabled={busy} onClick={() => saveSkin(m.id, data.request)}>Save to health record</button>}
+            {savedFor[m.id] ? <Link className="button outline" to={`/children/${savedFor[m.id]}`}>Saved. Open health record</Link>
+              : children.length ? children.map((c) => (
+                <button key={c.id} className="button outline" disabled={busy} onClick={() => saveSkin(m.id, data.request, c.id)}>Save for {c.name}</button>
+              )) : <Link className="button outline" to="/children/new">Add a child to save this</Link>}
             <button className="button outline" onClick={pickPhoto}>Check another photo</button>
           </div>
         </section>
@@ -200,7 +207,7 @@ export function Assistant() {
       <h1 className="visually-hidden">AI assistant</h1>
       <aside className="card panel chat-list">
         <button className="button primary" onClick={newChat}>New chat</button>
-        <p className="small muted">{check.child ? `${check.child.name}’s chats` : "Your chats"}</p>
+        <p className="small muted">Your chats</p>
         <ErrorNote text={listError} retry={reload} />
         <ul>
           {chats?.map((c) => (

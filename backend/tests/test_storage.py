@@ -1,12 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app import storage
-from app.main import app
+from tests.conftest import NOON, PROFILE
 
-NOON = datetime(2027, 1, 11, 12, 0, tzinfo=storage.KAZAKHSTAN)
 CHECK = {
     "child": {"name": "Alina", "age_months": 62, "weight_kg": 18, "temperature_c": 38.6,
               "sex": "girl", "duration": "2_3", "conditions": []},
@@ -17,20 +14,6 @@ SKIN = {"where": "elbow_knee", "color": "pink", "surface": "dry", "edges": "soft
         "itch": "yes", "fades": "yes"}
 
 
-@pytest.fixture
-def make_client(tmp_path, monkeypatch):
-    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setattr(storage, "now", lambda: NOON)
-    monkeypatch.setattr("app.doctors.now", lambda: NOON)
-    storage.create_tables()
-    return lambda: TestClient(app)
-
-
-@pytest.fixture
-def client(make_client):
-    return make_client()
-
-
 def visit(days=1, **changes):
     day = (NOON.date() + timedelta(days=days)).isoformat()
     return {"doctor_id": "aigerim", "day": day, "time": "10:15", "format": "clinic",
@@ -39,30 +22,37 @@ def visit(days=1, **changes):
 
 def test_running_a_check_stores_nothing(client):
     assert client.post("/api/checks", json=CHECK).status_code == 200
-    assert client.get("/api/record").json() == {
-        "child": None, "checks": [], "readings": [], "visits": []}
+    assert client.get("/api/children").json() == {"children": [], "other_visits": []}
 
 
 def test_saved_data_appears_in_the_record_and_can_be_deleted(client):
-    assert client.post("/api/record/checks", json=CHECK).status_code == 201
-    assert client.post("/api/record/skin-checks", json=SKIN).status_code == 201
-    assert client.post("/api/record/readings", json={"temperature_c": 37.4}).status_code == 201
-    record = client.get("/api/record").json()
-    assert record["child"]["name"] == "Alina"
+    child_id = client.post("/api/record/checks", json=CHECK).json()["child_id"]
+    skin = client.post("/api/record/skin-checks", json=SKIN | {"child_id": child_id})
+    assert skin.status_code == 201
+    client.post(f"/api/children/{child_id}/readings", json={"temperature_c": 37.4})
+    record = client.get(f"/api/children/{child_id}").json()
+    assert (record["child"]["name"], record["child"]["age_months"]) == ("Alina", 62)
     assert [c["source"] for c in record["checks"]] == ["photo", "check"]
     assert [r["temperature_c"] for r in record["readings"]] == [38.6, 37.4]
     client.post("/api/chats", json={"text": "cough"})
     assert client.delete("/api/record").status_code == 204
-    assert client.get("/api/record").json()["checks"] == []
+    assert client.get("/api/children").json()["children"] == []
     assert client.get("/api/chats").json() == []
 
 
 def test_sessions_cannot_see_each_other(make_client):
     first, second = make_client(), make_client()
-    first.post("/api/record/checks", json=CHECK)
+    child_id = first.post("/api/record/checks", json=CHECK).json()["child_id"]
     chat = first.post("/api/chats", json={"text": "cough"}).json()
     booked = first.post("/api/visits", json=visit()).json()
-    assert second.get("/api/record").json()["checks"] == []
+    url = f"/api/children/{child_id}"
+    assert second.get("/api/children").json()["children"] == []
+    assert second.get(url).status_code == 404
+    assert second.put(url, json=PROFILE).status_code == 404
+    assert second.delete(url).status_code == 404
+    assert second.post(f"{url}/readings", json={"temperature_c": 37}).status_code == 404
+    assert second.post("/api/record/skin-checks", json=SKIN | {"child_id": child_id}).status_code == 404
+    assert second.post("/api/visits", json=visit(time="11:00", child_id=child_id)).status_code == 404
     assert second.get(f"/api/chats/{chat['id']}").status_code == 404
     assert second.delete(f"/api/visits/{booked['id']}").status_code == 404
 

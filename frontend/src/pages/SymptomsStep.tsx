@@ -28,7 +28,7 @@ export function SymptomsStep() {
       const answers = Object.fromEntries(
         questions.filter((q) => q.id in check.answers).map((q) => [q.id, check.answers[q.id]]),
       );
-      update({ questions, answers, result: undefined, saved: false });
+      update({ questions, answers, result: undefined, savedChildId: undefined });
       navigate("/check/questions");
     } catch (reason) {
       setError(errorText(reason));

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError, errorText } from "../api";
 import { requestFrom, useCheck } from "../CheckContext";
 import { Choice, ErrorNote, Loading, PageHead } from "../components/ui";
+import { useFamily } from "../FamilyContext";
 import { useLoad } from "../useLoad";
 
 interface Doctor { id: string; name: string; role: string; years: number; recommended: boolean }
@@ -17,6 +18,7 @@ export interface Visit {
 }
 
 const BOOKING_DAYS = 30;
+const NEW = "new";
 
 /** Dates follow the clinic's time in Kazakhstan, as the server does. */
 function clinicDay(offset: number) {
@@ -44,6 +46,18 @@ export function Doctors() {
   const [time, setTime] = useState<string>();
   const [format, setFormat] = useState("clinic");
   const [name, setName] = useState(check.child?.name ?? "");
+  const { family, reload: reloadFamily } = useFamily();
+  const children = family?.children ?? [];
+  const checkedName = request?.child.name ?? "";
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const people = children.map((c) => ({ value: String(c.id), label: c.name }));
+  // The child of the last check may have no profile yet. Booking creates it.
+  if (checkedName && !people.some((p) => same(p.label, checkedName))) people.unshift({ value: NEW, label: checkedName });
+  const [childId, setChildId] = useState(params.get("child") ?? "");
+  const person = people.find((p) => p.value === childId) ?? people.find((p) => same(p.label, checkedName)) ?? people[0];
+  const childName = person?.label ?? name.trim();
+  // Attach the answers only when they are about the chosen child.
+  const attached = !person || same(person.label, checkedName) ? request : null;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -67,14 +81,15 @@ export function Doctors() {
   }, [doctorId, day, refresh]);
 
   async function book() {
-    if (!name.trim()) return setError("Enter the child’s name.");
+    if (!childName) return setError("Enter the child’s name.");
     if (!time) return setError("Choose a time.");
     setBusy(true);
     setError("");
     try {
       const visit = await api<Visit>("/visits", "POST", {
-        doctor_id: doctorId, day, time, format, child_name: name.trim(), check: request,
+        doctor_id: doctorId, day, time, format, child_name: childName, child_id: person && person.value !== NEW ? Number(person.value) : null, check: attached,
       });
+      reloadFamily();
       navigate("/booked", { state: visit });
     } catch (reason) {
       setError(errorText(reason));
@@ -85,8 +100,8 @@ export function Doctors() {
 
   return (
     <>
-      <PageHead title={check.child ? `Who should see ${check.child.name}?` : "Who should see your child?"}>
-        {request ? "Your answers are attached to the booking, so you do not have to repeat them."
+      <PageHead title={childName ? `Who should see ${childName}?` : "Who should see your child?"}>
+        {attached ? "Your answers are attached to the booking, so you do not have to repeat them."
           : "Choose a doctor and a time. You can run a symptom check first to attach your answers."}
       </PageHead>
       <ErrorNote text={loadError} retry={reload} />
@@ -136,7 +151,11 @@ export function Doctors() {
                 {!times.free.length && <p>No free times on this day. Choose another day.</p>}
               </>
             ) : <Loading />}
-            {!check.child && (
+            {people.length > 1 && (
+              <Choice name="child" legend="Who is the visit for?" value={person.value}
+                onChange={setChildId} options={people} />
+            )}
+            {!person && (
               <div>
                 <label className="label" htmlFor="visit-name">Child’s name</label>
                 <div className="input">
@@ -144,7 +163,7 @@ export function Doctors() {
                 </div>
               </div>
             )}
-            {request && (
+            {attached && (
               <p className="muted">
                 Saved with the booking: symptoms, answers, temperature and the child’s details.
               </p>

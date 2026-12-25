@@ -6,7 +6,7 @@ This is a student demo. The results are preliminary and do not replace a doctor.
 
 ## Run the site
 
-You need Python 3.12 and Node.js 24.
+You need Python 3.12, Node.js 24 and a running PostgreSQL 16 or later.
 
 Install and build once:
 
@@ -15,6 +15,16 @@ cd frontend && npm ci && npm run build && cd ..
 python3 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements-dev.txt
 ```
+
+Create the site's database and a separate one for the tests:
+
+```bash
+createdb prediagnose
+createdb prediagnose_test
+cp backend/.env.example backend/.env
+```
+
+Set your PostgreSQL user, password and port in `backend/.env`. Git ignores this file. The site creates its tables when it starts.
 
 Start the site and open <http://127.0.0.1:8000>:
 
@@ -34,7 +44,7 @@ backend/.venv/bin/uvicorn app.main:app --app-dir backend --reload
 npm --prefix frontend run dev
 ```
 
-Run the tests:
+Run the tests. They erase the `prediagnose_test` database each time:
 
 ```bash
 cd backend && .venv/bin/pytest
@@ -54,7 +64,8 @@ cd backend && .venv/bin/python -m experiments.urgency
 | API | Python, FastAPI | `backend/app/main.py` |
 | Medical rules | JSON data | `backend/app/data/knowledge.json` |
 | Rule engine | Python | `backend/app/checker.py` |
-| Storage | SQLite | `backend/app/storage.py` |
+| Accounts and children | Python, FastAPI | `backend/app/accounts.py`, `backend/app/children.py` |
+| Storage | PostgreSQL | `backend/app/storage.py` |
 
 The API documentation is at `/docs` while the server runs.
 
@@ -62,10 +73,13 @@ The API documentation is at `/docs` while the server runs.
 - **A check is not stored** until the caregiver saves it or books a visit with it.
 - **Photos stay on the device.** The browser checks light and sharpness. The caregiver's description gives the result.
 - **The assistant uses keyword rules** in English and Russian. It does not call an AI service.
-- **There are no accounts.** A cookie links the saved data to one browser. The health record page can delete it all.
+- **A parent account holds several children.** Each child has a profile and a health record. The age comes from the birth date.
+- **Guests can use the site too.** A cookie links their data to one browser. The data moves to the account when they sign up or sign in.
+- **Passwords are stored as salted scrypt hashes.** Five wrong attempts block an email for 15 minutes.
 
 ## Limits
 
 - Students wrote the medical rules from public guidance. No clinician has reviewed them.
 - Doctors, names and free times are fictional. No message is sent to a clinic.
-- SQLite and cookie sessions suit a demo. A public release needs accounts, encryption and a legal review.
+- The site sends no email, so a forgotten password cannot be reset.
+- A public release needs HTTPS, encrypted storage, email confirmation and a legal review.

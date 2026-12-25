@@ -26,7 +26,7 @@ def free_times(db, doctor_id, day):
     if not current.date() <= day <= current.date() + timedelta(days=BOOKING_DAYS):
         return []
     taken = {row["time"] for row in db.execute(
-        "SELECT time FROM visit WHERE doctor_id = ? AND day = ?", (doctor_id, day.isoformat()))}
+        "SELECT time FROM visit WHERE doctor_id = %s AND day = %s", (doctor_id, day))}
     is_today = day == current.date()
     return [t for t in TIMES
             if t not in taken and not (is_today and t <= current.strftime("%H:%M"))]

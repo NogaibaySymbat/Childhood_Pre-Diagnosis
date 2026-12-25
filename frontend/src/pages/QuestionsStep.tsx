@@ -40,7 +40,7 @@ export function QuestionsStep() {
               <h3>{q.text}</h3>
               <p className="muted">{q.help}</p>
               <Choice name={q.id} legend={q.text} hideLegend value={answers[q.id]} options={q.options}
-                onChange={(value) => update({ answers: { ...answers, [q.id]: value }, result: undefined, saved: false })} />
+                onChange={(value) => update({ answers: { ...answers, [q.id]: value }, result: undefined, savedChildId: undefined })} />
               {showMissing && !answers[q.id] && <p className="field-error">Answer this question.</p>}
             </section>
           ))}
