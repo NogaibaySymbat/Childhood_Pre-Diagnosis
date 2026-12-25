@@ -15,7 +15,7 @@ export const formatDay = (day: string) =>
 
 export function Booked() {
   const visit = useLocation().state as Visit | null;
-  if (!visit) return <Navigate to="/record" replace />;
+  if (!visit) return <Navigate to="/children" replace />;
   return (
     <div className="columns booked">
       <section className="card blue">
@@ -26,7 +26,7 @@ export function Booked() {
         </p>
         <img src="/images/bear.webp" alt="" />
         <div className="pills">
-          <Link className="button white" to="/record">Open health record</Link>
+          <Link className="button white" to="/children">My children</Link>
           <Link className="button white" to="/">Back to home</Link>
         </div>
       </section>

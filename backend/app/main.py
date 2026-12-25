@@ -1,21 +1,15 @@
-import json
-import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from sqlite3 import Connection
-from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from psycopg.errors import UniqueViolation
+from psycopg.types.json import Jsonb
 
-from . import assistant, checker, doctors, storage
-from .models import (
-    CheckRequest, Message, QuestionsRequest, Reading, SkinCheckRequest, VisitRequest,
-)
-
-Db = Annotated[Connection, Depends(storage.get_db)]
-Session = Annotated[str, Depends(storage.get_session)]
+from . import accounts, assistant, checker, children, doctors, storage
+from .deps import Db, Owner
+from .models import CheckRequest, Message, QuestionsRequest, SkinCheckRequest, VisitRequest
 
 
 @asynccontextmanager
@@ -25,6 +19,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="PreDiagnose API", lifespan=lifespan)
+app.include_router(accounts.router)
+app.include_router(children.router)
 
 
 @app.exception_handler(checker.InvalidCheck)
@@ -59,73 +55,6 @@ def run_skin_check(request: SkinCheckRequest):
     return checker.run_skin_check(request)
 
 
-# --- Health record. Data is stored only when the caregiver saves it. ---
-
-def add_reading(db, session_id, temperature):
-    db.execute("INSERT INTO reading (session_id, created_at, temperature_c) VALUES (?, ?, ?)",
-               (session_id, storage.now().isoformat(), temperature))
-
-
-def add_check(db, session_id, source, result, details, level):
-    if result["conditions"]:
-        top = result["conditions"][0]
-        title = f"{top['name']}, {top['match'].replace('_', ' ')}"
-        title += "" if top["match"] == "less_likely" else " match"
-    else:
-        title = "No matching condition"
-    db.execute(
-        "INSERT INTO saved_check (session_id, created_at, source, title, details, level) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (session_id, storage.now().isoformat(), source, title, details, level))
-
-
-@app.get("/api/record")
-async def get_record(db: Db, session_id: Session):
-    def rows(query):
-        return [dict(row) for row in db.execute(query, (session_id,))]
-
-    visits = rows("SELECT id, doctor_id, day, time, format, child_name FROM visit "
-                  "WHERE session_id = ? ORDER BY day, time")
-    return {
-        "child": storage.load_child(db, session_id),
-        "checks": rows("SELECT id, created_at, source, title, details, level FROM saved_check "
-                       "WHERE session_id = ? ORDER BY id DESC"),
-        "readings": rows("SELECT id, created_at, temperature_c FROM reading "
-                         "WHERE session_id = ? ORDER BY id"),
-        "visits": [v | {"doctor_name": doctors.BY_ID[v["doctor_id"]]["name"]} for v in visits],
-    }
-
-
-@app.delete("/api/record", status_code=204)
-async def delete_record(db: Db, session_id: Session):
-    storage.delete_session_data(db, session_id)
-
-
-@app.post("/api/record/checks", status_code=201)
-async def save_check(request: CheckRequest, db: Db, session_id: Session):
-    result = checker.run_check(request)
-    storage.save_child(db, session_id, request.child)
-    details = checker.sentence(", ".join(checker.SYMPTOMS[s]["text"] for s in request.symptoms))
-    add_check(db, session_id, "check", result, details, result["urgency"]["level"])
-    if request.child.temperature_c is not None:
-        add_reading(db, session_id, request.child.temperature_c)
-    return {"saved": True}
-
-
-@app.post("/api/record/skin-checks", status_code=201)
-async def save_skin_check(request: SkinCheckRequest, db: Db, session_id: Session):
-    result = checker.run_skin_check(request)
-    where = dict(checker.KNOWLEDGE["skin"]["features"][0]["options"])[request.where]
-    add_check(db, session_id, "photo", result, f"Photo check, {where.lower()}", result["level"])
-    return {"saved": True}
-
-
-@app.post("/api/record/readings", status_code=201)
-async def save_reading(reading: Reading, db: Db, session_id: Session):
-    add_reading(db, session_id, reading.temperature_c)
-    return {"saved": True}
-
-
 # --- Doctors and visits ---
 
 @app.get("/api/doctors")
@@ -139,57 +68,63 @@ def require_doctor(doctor_id):
 
 
 @app.get("/api/doctors/{doctor_id}/times")
-async def doctor_times(doctor_id: str, day: date, db: Db):
+def doctor_times(doctor_id: str, day: date, db: Db):
     require_doctor(doctor_id)
     return {"all": doctors.TIMES, "free": doctors.free_times(db, doctor_id, day)}
 
 
 @app.post("/api/visits", status_code=201)
-async def book_visit(request: VisitRequest, db: Db, session_id: Session):
+def book_visit(request: VisitRequest, db: Db, owner_id: Owner):
     require_doctor(request.doctor_id)
     if request.check:
         checker.run_check(request.check)  # Reject a booking with invalid answers.
     if request.time not in doctors.free_times(db, request.doctor_id, request.day):
         raise HTTPException(409, "This time is no longer free. Choose another one.")
+    if request.child_id is not None:
+        children.require_child(db, owner_id, request.child_id)
+    child_id = request.child_id
+    if child_id is None and request.check:
+        child_id = storage.child_for_check(db, owner_id, request.check.child)
     try:
-        cursor = db.execute(
-            "INSERT INTO visit (session_id, doctor_id, day, time, format, child_name, check_data) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (session_id, request.doctor_id, request.day.isoformat(), request.time, request.format,
-             request.child_name, request.check.model_dump_json() if request.check else None))
-    except sqlite3.IntegrityError:
+        visit_id = storage.insert(
+            db, "INSERT INTO visit "
+            "(owner_id, child_id, doctor_id, day, time, format, child_name, check_data) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            (owner_id, child_id, request.doctor_id, request.day, request.time,
+             request.format, request.child_name,
+             Jsonb(request.check.model_dump()) if request.check else None))
+    except UniqueViolation:
         raise HTTPException(409, "This time is no longer free. Choose another one.") from None
-    if request.check:
-        storage.save_child(db, session_id, request.check.child)
     return {
-        "id": cursor.lastrowid,
+        "id": visit_id,
         "doctor_name": doctors.BY_ID[request.doctor_id]["name"],
         "has_check": request.check is not None,
     } | request.model_dump(mode="json", include={"day", "time", "format", "child_name"})
 
 
 @app.delete("/api/visits/{visit_id}", status_code=204)
-async def cancel_visit(visit_id: int, db: Db, session_id: Session):
-    deleted = db.execute("DELETE FROM visit WHERE id = ? AND session_id = ?",
-                         (visit_id, session_id)).rowcount
+def cancel_visit(visit_id: int, db: Db, owner_id: Owner):
+    deleted = db.execute("DELETE FROM visit WHERE id = %s AND owner_id = %s",
+                         (visit_id, owner_id)).rowcount
     if not deleted:
         raise HTTPException(404, "Visit not found.")
 
 
 # --- Assistant chat ---
 
-def require_chat(db, session_id, chat_id):
-    chat = db.execute("SELECT id, title, updated_at FROM chat WHERE id = ? AND session_id = ?",
-                      (chat_id, session_id)).fetchone()
+def require_chat(db, owner_id, chat_id):
+    chat = db.execute("SELECT id, title, updated_at FROM chat WHERE id = %s AND owner_id = %s",
+                      (chat_id, owner_id)).fetchone()
     if not chat:
         raise HTTPException(404, "Chat not found.")
-    return dict(chat)
+    return chat
 
 
 def add_message(db, chat_id, role, kind, data):
-    cursor = db.execute("INSERT INTO message (chat_id, role, kind, data) VALUES (?, ?, ?, ?)",
-                        (chat_id, role, kind, json.dumps(data, ensure_ascii=False)))
-    return {"id": cursor.lastrowid, "role": role, "kind": kind, "data": data}
+    message_id = storage.insert(
+        db, "INSERT INTO message (chat_id, role, kind, data) VALUES (%s, %s, %s, %s)",
+        (chat_id, role, kind, Jsonb(data)))
+    return {"id": message_id, "role": role, "kind": kind, "data": data}
 
 
 def add_exchange(db, chat_id, message: Message):
@@ -200,44 +135,44 @@ def add_exchange(db, chat_id, message: Message):
     # A photo is followed by the description form, unless the caption names a danger sign.
     if reply and (not message.has_photo or reply["action"] == "emergency"):
         added.append(add_message(db, chat_id, "assistant", "reply", reply))
-    db.execute("UPDATE chat SET updated_at = ? WHERE id = ?", (storage.now().isoformat(), chat_id))
+    db.execute("UPDATE chat SET updated_at = %s WHERE id = %s", (storage.now(), chat_id))
     return added
 
 
 @app.get("/api/chats")
-async def list_chats(db: Db, session_id: Session):
-    return [dict(row) for row in db.execute(
-        "SELECT id, title, updated_at FROM chat WHERE session_id = ? "
-        "ORDER BY updated_at DESC, id DESC", (session_id,))]
+def list_chats(db: Db, owner_id: Owner):
+    return db.execute("SELECT id, title, updated_at FROM chat WHERE owner_id = %s "
+                      "ORDER BY updated_at DESC, id DESC", (owner_id,)).fetchall()
 
 
 @app.post("/api/chats", status_code=201)
-async def start_chat(message: Message, db: Db, session_id: Session):
+def start_chat(message: Message, db: Db, owner_id: Owner):
     title = assistant.title_for(message.text) if message.text else "Skin photo"
-    updated_at = storage.now().isoformat()
-    chat_id = db.execute("INSERT INTO chat (session_id, title, updated_at) VALUES (?, ?, ?)",
-                         (session_id, title, updated_at)).lastrowid
+    updated_at = storage.now()
+    chat_id = storage.insert(
+        db, "INSERT INTO chat (owner_id, title, updated_at) VALUES (%s, %s, %s)",
+        (owner_id, title, updated_at))
     return {"id": chat_id, "title": title, "updated_at": updated_at,
             "messages": add_exchange(db, chat_id, message)}
 
 
 @app.get("/api/chats/{chat_id}")
-async def get_chat(chat_id: int, db: Db, session_id: Session):
-    chat = require_chat(db, session_id, chat_id)
-    messages = db.execute("SELECT id, role, kind, data FROM message WHERE chat_id = ? ORDER BY id",
+def get_chat(chat_id: int, db: Db, owner_id: Owner):
+    chat = require_chat(db, owner_id, chat_id)
+    messages = db.execute("SELECT id, role, kind, data FROM message WHERE chat_id = %s ORDER BY id",
                           (chat_id,))
-    return chat | {"messages": [dict(m) | {"data": json.loads(m["data"])} for m in messages]}
+    return chat | {"messages": messages.fetchall()}
 
 
 @app.post("/api/chats/{chat_id}/messages", status_code=201)
-async def send_message(chat_id: int, message: Message, db: Db, session_id: Session):
-    require_chat(db, session_id, chat_id)
+def send_message(chat_id: int, message: Message, db: Db, owner_id: Owner):
+    require_chat(db, owner_id, chat_id)
     return add_exchange(db, chat_id, message)
 
 
 @app.post("/api/chats/{chat_id}/skin-checks", status_code=201)
-async def add_skin_check(chat_id: int, request: SkinCheckRequest, db: Db, session_id: Session):
-    require_chat(db, session_id, chat_id)
+def add_skin_check(chat_id: int, request: SkinCheckRequest, db: Db, owner_id: Owner):
+    require_chat(db, owner_id, chat_id)
     result = checker.run_skin_check(request)
     answer = {"yes": "Yes, it fades", "no": "No, it stays", "unsure": "I’m not sure"}
     return [
@@ -248,9 +183,9 @@ async def add_skin_check(chat_id: int, request: SkinCheckRequest, db: Db, sessio
 
 
 @app.delete("/api/chats/{chat_id}", status_code=204)
-async def delete_chat(chat_id: int, db: Db, session_id: Session):
-    require_chat(db, session_id, chat_id)
-    db.execute("DELETE FROM chat WHERE id = ?", (chat_id,))
+def delete_chat(chat_id: int, db: Db, owner_id: Owner):
+    require_chat(db, owner_id, chat_id)
+    db.execute("DELETE FROM chat WHERE id = %s", (chat_id,))
 
 
 # --- Built frontend. In development, Vite serves it instead. ---

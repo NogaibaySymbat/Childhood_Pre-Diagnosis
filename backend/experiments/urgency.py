@@ -4,9 +4,7 @@ Run from the backend folder: python -m experiments.urgency
 """
 
 import json
-import os
 import sys
-import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -35,20 +33,13 @@ def run_case(client, case, with_photo):
 
 
 def run():
-    with tempfile.TemporaryDirectory() as folder:
-        previous = os.environ.get("DATABASE_PATH")
-        os.environ["DATABASE_PATH"] = str(Path(folder) / "experiment.db")
-        try:
-            storage.create_tables()
-            return [
-                (case, with_photo, run_case(TestClient(app), case, with_photo))
-                for case in CASES for with_photo in (False, True)
-            ]
-        finally:
-            if previous is None:
-                del os.environ["DATABASE_PATH"]
-            else:
-                os.environ["DATABASE_PATH"] = previous
+    storage.create_tables()
+    rows = []
+    for case in CASES:
+        client = TestClient(app)
+        rows += [(case, with_photo, run_case(client, case, with_photo)) for with_photo in (False, True)]
+        client.delete("/api/record")  # Remove the chat that the experiment created.
+    return rows
 
 
 def main():

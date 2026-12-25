@@ -1,13 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { CheckRequest, CheckResult, Child, Question } from "./api";
+import type { Profile } from "./FamilyContext";
 
 interface CheckState {
+  /** The profile that fills in the first step. */
+  profile?: Profile;
   child?: Child;
   symptoms: string[];
   questions: Question[];
   answers: Record<string, string>;
   result?: CheckResult;
-  saved?: boolean;
+  savedChildId?: number;
 }
 
 const EMPTY: CheckState = { symptoms: [], questions: [], answers: {} };
@@ -16,6 +19,7 @@ const KEY = "check";
 interface Value {
   check: CheckState;
   update: (changes: Partial<CheckState>) => void;
+  startFor: (profile: Profile) => void;
   reset: () => void;
 }
 
@@ -37,6 +41,7 @@ export function CheckProvider({ children }: { children: ReactNode }) {
     <Context value={{
       check,
       update: (changes) => setCheck((current) => ({ ...current, ...changes })),
+      startFor: (profile) => setCheck({ ...EMPTY, profile }),
       reset: () => setCheck(EMPTY),
     }}>
       {children}

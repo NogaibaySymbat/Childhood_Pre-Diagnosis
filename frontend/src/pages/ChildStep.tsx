@@ -1,52 +1,41 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { Duration, Sex } from "../api";
 import { useCheck } from "../CheckContext";
+import { Field, fieldProps, toNumber } from "../components/Field";
 import { Stepper } from "../components/Stepper";
 import { Choice, MultiChoice, PageHead } from "../components/ui";
-
-const CONDITIONS = [
-  { value: "asthma", label: "Asthma" },
-  { value: "allergy", label: "Food allergy" },
-  { value: "diabetes", label: "Diabetes" },
-  { value: "heart", label: "Heart condition" },
-  { value: "born_early", label: "Born early" },
-  { value: "immunity", label: "Weak immunity" },
-];
-
-const toNumber = (text: string) => (text.trim() === "" ? NaN : Number(text.replace(",", ".")));
-
-interface FieldProps {
-  id: string;
-  label: string;
-  error?: string;
-  children: ReactNode;
-}
-
-function Field({ id, label, error, children }: FieldProps) {
-  return (
-    <div className="field">
-      <label className="label" htmlFor={id}>{label}</label>
-      <div className={`input ${error ? "invalid" : ""}`}>{children}</div>
-      {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
-    </div>
-  );
-}
+import { CONDITIONS, GENDERS, useFamily, type Profile } from "../FamilyContext";
 
 export function ChildStep() {
   const { check, update } = useCheck();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const saved = check.child;
+  const { family } = useFamily();
+  const children = family?.children ?? [];
+  // A draft wins over the profile, so that going back keeps the typed values.
+  const saved = check.child ?? check.profile;
   const [name, setName] = useState(saved?.name ?? "");
   const [years, setYears] = useState(saved ? String(Math.floor(saved.age_months / 12)) : "");
   const [months, setMonths] = useState(saved ? String(saved.age_months % 12) : "");
   const [weight, setWeight] = useState(saved ? String(saved.weight_kg) : "");
-  const [temperature, setTemperature] = useState(saved?.temperature_c != null ? String(saved.temperature_c) : "");
+  const [temperature, setTemperature] = useState(check.child?.temperature_c != null ? String(check.child.temperature_c) : "");
   const [sex, setSex] = useState<Sex>(saved?.sex ?? "unspecified");
-  const [duration, setDuration] = useState<Duration | undefined>(saved?.duration);
+  const [duration, setDuration] = useState<Duration | undefined>(check.child?.duration);
   const [conditions, setConditions] = useState(saved?.conditions ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  function choose(profile: Profile) {
+    setName(profile.name);
+    setYears(String(Math.floor(profile.age_months / 12)));
+    setMonths(String(profile.age_months % 12));
+    setWeight(String(profile.weight_kg));
+    setSex(profile.sex);
+    setConditions(profile.conditions);
+    setErrors({});
+  }
+
+  const chosen = children.find((c) => c.name.toLowerCase() === name.trim().toLowerCase());
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -78,14 +67,12 @@ export function ChildStep() {
         name: name.trim(), age_months: y * 12 + m, weight_kg: kg, temperature_c: celsius,
         sex, duration, conditions,
       },
-      symptoms, result: undefined, saved: false,
+      symptoms, result: undefined, savedChildId: undefined,
     });
     navigate("/check/symptoms");
   }
 
-  const describe = (id: string) => ({
-    id, "aria-invalid": Boolean(errors[id]), "aria-describedby": errors[id] ? `${id}-error` : undefined,
-  });
+  const describe = (id: string) => fieldProps(id, errors);
 
   return (
     <form onSubmit={submit} onChange={() => Object.keys(errors).length && setErrors({})} noValidate>
@@ -93,15 +80,20 @@ export function ChildStep() {
       <PageHead title="Who feels unwell?">Age and weight change what a symptom means, so we start here.</PageHead>
       <div className="columns">
         <div className="card panel stack">
+          {children.length > 0 && (
+            <Choice name="profile" legend="My children" value={chosen ? String(chosen.id) : undefined}
+              onChange={(id) => choose(children.find((c) => String(c.id) === id)!)}
+              options={children.map((c) => ({ value: String(c.id), label: c.name }))} />
+          )}
           <div className="fields">
             <Field id="name" label="Child’s name" error={errors.name}>
               <input {...describe("name")} value={name} maxLength={40} autoComplete="off"
                 onChange={(e) => setName(e.target.value)} />
             </Field>
             <Field id="age" label="Age" error={errors.age}>
-              <input {...describe("age")} className="short" inputMode="numeric" aria-label="Age, years" value={years}
+              <input {...describe("age")} className="short" inputMode="numeric" aria-label="Age, years" placeholder="0" value={years}
                 onChange={(e) => setYears(e.target.value)} /> years
-              <input className="short" inputMode="numeric" aria-label="Age, months" value={months}
+              <input className="short" inputMode="numeric" aria-label="Age, months" placeholder="0" value={months}
                 onChange={(e) => setMonths(e.target.value)} /> months
             </Field>
             <Field id="weight" label="Weight" error={errors.weight}>
@@ -113,10 +105,7 @@ export function ChildStep() {
                 onChange={(e) => setTemperature(e.target.value)} /> °C
             </Field>
           </div>
-          <Choice name="sex" legend="Gender" value={sex} onChange={(v) => setSex(v as Sex)} options={[
-            { value: "girl", label: "Girl" }, { value: "boy", label: "Boy" },
-            { value: "unspecified", label: "Prefer not to say" },
-          ]} />
+          <Choice name="sex" legend="Gender" value={sex} onChange={(v) => setSex(v as Sex)} options={GENDERS} />
           <div>
             <Choice name="duration" legend="How long has it lasted?" value={duration}
               onChange={(v) => setDuration(v as Duration)} options={[
@@ -132,7 +121,7 @@ export function ChildStep() {
           <img src="/images/bear.webp" alt="" />
           <h3>Under 3 months?</h3>
           <p className="muted">
-            A baby under 3 months with a temperature of 38 °C or more needs urgent medical help. Do not
+            A baby under 3 months with a temperature of 38{"\u00a0"}°C or more needs urgent medical help. Do not
             wait for the result here.
           </p>
         </aside>
