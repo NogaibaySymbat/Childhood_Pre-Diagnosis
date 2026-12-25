@@ -2,11 +2,12 @@ import json
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date
+from pathlib import Path
 from sqlite3 import Connection
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from . import assistant, checker, doctors, storage
 from .models import (
@@ -250,3 +251,20 @@ async def add_skin_check(chat_id: int, request: SkinCheckRequest, db: Db, sessio
 async def delete_chat(chat_id: int, db: Db, session_id: Session):
     require_chat(db, session_id, chat_id)
     db.execute("DELETE FROM chat WHERE id = ?", (chat_id,))
+
+
+# --- Built frontend. In development, Vite serves it instead. ---
+
+DIST = Path(__file__).parents[2] / "frontend" / "dist"
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def frontend(path: str):
+    if path.startswith("api/"):
+        raise HTTPException(404, "Not found.")
+    file = (DIST / path).resolve()
+    if path and file.is_relative_to(DIST) and file.is_file():
+        return FileResponse(file)
+    if not (DIST / "index.html").is_file():
+        raise HTTPException(404, "The frontend is not built. Run `npm run build` in `frontend`.")
+    return FileResponse(DIST / "index.html")
