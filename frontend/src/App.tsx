@@ -3,11 +3,14 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { CheckProvider } from "./CheckContext";
 import { Navigation } from "./components/Navigation";
 import { Analysis } from "./pages/Analysis";
+import { Booked } from "./pages/Booked";
 import { ChildStep } from "./pages/ChildStep";
+import { Doctors } from "./pages/Doctors";
 import { Emergency } from "./pages/Emergency";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import { QuestionsStep } from "./pages/QuestionsStep";
+import { Record } from "./pages/Record";
 import { Result } from "./pages/Result";
 import { SymptomsStep } from "./pages/SymptomsStep";
 
@@ -29,6 +32,9 @@ export function App() {
           <Route path="/check/analysis" element={<Analysis />} />
           <Route path="/check/result" element={<Result />} />
           <Route path="/emergency" element={<Emergency />} />
+          <Route path="/doctors" element={<Doctors />} />
+          <Route path="/booked" element={<Booked />} />
+          <Route path="/record" element={<Record />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
