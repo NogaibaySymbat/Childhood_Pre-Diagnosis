@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
@@ -53,4 +53,11 @@ class VisitRequest(Strict):
 
 
 class Message(Strict):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
+    has_photo: bool = False
+
+    @model_validator(mode="after")
+    def not_empty(self):
+        if not self.text and not self.has_photo:
+            raise ValueError("Write a message or add a photo.")
+        return self
