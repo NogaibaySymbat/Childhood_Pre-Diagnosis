@@ -113,7 +113,7 @@ export function ChildStep() {
                 onChange={(e) => setTemperature(e.target.value)} /> °C
             </Field>
           </div>
-          <Choice name="sex" legend="Sex" value={sex} onChange={(v) => setSex(v as Sex)} options={[
+          <Choice name="sex" legend="Gender" value={sex} onChange={(v) => setSex(v as Sex)} options={[
             { value: "girl", label: "Girl" }, { value: "boy", label: "Boy" },
             { value: "unspecified", label: "Prefer not to say" },
           ]} />
