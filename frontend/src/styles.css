@@ -91,7 +91,7 @@ a:hover > .button.glass, a.button.glass:hover { background: rgb(37 38 43 / 85%);
 .hero-main::before, .hero-small:not(.hero-doctors)::before, .topic::before {
   content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(20 23 31 / 80%));
 }
-.hero-main .pills { position: absolute; left: 20px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.photo-card .pills { position: absolute; left: 20px; bottom: 20px; gap: 10px; }
 .hero-small { display: flex; align-items: flex-end; height: 272px; padding: 24px; }
 .hero-small h3 { position: relative; }
 .hero-doctors { background: var(--blue); }
@@ -236,6 +236,50 @@ footer p { max-width: 570px; margin-top: 8px; color: #dfe1ea; }
 .emergency h2 { font-size: 36px; }
 .emergency .button { margin-top: auto; }
 
+/* Booking and health record */
+.booking-main, .record-main { display: grid; gap: var(--gap); }
+.booking-main h3 { margin-bottom: 22px; }
+.doctor-list { display: grid; gap: var(--gap); }
+.doctor-option { position: relative; display: flex; align-items: center; gap: 20px; padding: 16px 24px 16px 16px; border: 2px solid transparent; border-radius: 28px; background: var(--surface); cursor: pointer; }
+.doctor-option:has(:checked) { border-color: var(--blue); }
+.doctor-option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.doctor-option input { order: 4; flex: none; width: 24px; height: 24px; margin: 0; outline: 0; accent-color: var(--blue); }
+.doctor-option img { width: 84px; height: 84px; border-radius: 22px; }
+.doctor-option strong { display: block; font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; }
+.doctor-option > span:nth-of-type(1) { flex: 1; display: grid; gap: 6px; }
+.time-card { display: grid; gap: 24px; }
+.time-card .input { width: 100%; }
+.chips.times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.times span { padding-inline: 8px; }
+.booked { padding-top: 20px; align-items: stretch; }
+.booked > section { position: relative; display: flex; flex-direction: column; gap: 20px; min-height: 620px; padding: 44px; overflow: hidden; }
+.booked .lead { position: relative; z-index: 1; max-width: 500px; color: #fff; }
+.booked img { position: absolute; right: 24px; bottom: 24px; width: 420px; mix-blend-mode: multiply; }
+.pills { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; }
+.booked .pills { margin-top: auto; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+.chart { display: block; width: 100%; }
+.chart line { stroke: var(--line); }
+.chart polyline { fill: none; stroke: var(--blue); stroke-width: 3; }
+.chart circle { fill: var(--blue); stroke: #fff; stroke-width: 3; }
+.chart text { font-size: 16px; font-weight: 500; fill: var(--ink); }
+.chart .axis { font-size: 14px; font-weight: 400; fill: var(--muted); }
+.empty { margin-top: 14px; color: var(--muted); }
+.reading-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.reading-form .input { width: 140px; height: 55px; }
+.record-list { display: grid; gap: 10px; margin-top: 14px; }
+.record-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; border-radius: 24px; background: var(--surface); }
+.record-list strong { display: block; font-weight: 500; }
+.badge.danger { color: var(--red-dark); }
+.child-name { font-size: 36px; }
+.child-facts { display: grid; gap: 18px; margin-top: 22px; }
+.child-facts div { display: flex; justify-content: space-between; gap: 16px; }
+.child-facts dt { color: var(--muted); }
+.child-facts dd { text-align: right; }
+.promo p { margin: 16px 0 20px; }
+.delete-data { padding: 12px 8px; }
+.delete-data p { margin-bottom: 12px; }
+
 @media (max-width: 1360px) {
   .hero { grid-template-columns: 1fr 1fr; }
   .hero-copy { padding-top: 40px; }
@@ -290,11 +334,18 @@ footer p { max-width: 570px; margin-top: 8px; color: #dfe1ea; }
   .chip span { min-height: 48px; padding: 12px 18px; }
   .emergency .card { min-height: 0; gap: 24px; }
   .emergency-number { font-size: 150px; }
+  .booked > section { min-height: 560px; }
+  .booked img { width: 280px; bottom: 90px; }
 }
 
 @media (max-width: 560px) {
   .steps, .fields, .result-main { grid-template-columns: 1fr; }
   .actions .button { flex: 1 1 auto; }
+  .doctor-option { flex-wrap: wrap; gap: 12px; }
+  .doctor-option img { width: 60px; height: 60px; border-radius: 16px; }
+  .doctor-option strong { font-size: 18px; }
+  .doctor-option .badge { order: 5; }
+  .record-list li { flex-direction: column; align-items: flex-start; }
   .navigation nav { font-size: 13px; gap: 8px; }
   .why-title span { padding-left: 24px; }
 }
