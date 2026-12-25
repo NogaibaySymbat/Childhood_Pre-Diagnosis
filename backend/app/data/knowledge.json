@@ -1,0 +1,1141 @@
+{
+ "review_status": "Draft written by students from public guidance (NICE, WHO, NHS). Not reviewed by a clinician.",
+ "symptom_groups": [
+  {
+   "title": "Nose, throat and breathing",
+   "symptoms": [
+    {
+     "id": "cough",
+     "label": "Cough",
+     "text": "cough"
+    },
+    {
+     "id": "runny_nose",
+     "label": "Runny nose",
+     "text": "runny nose"
+    },
+    {
+     "id": "sore_throat",
+     "label": "Sore throat",
+     "text": "sore throat"
+    },
+    {
+     "id": "ear_pain",
+     "label": "Ear pain",
+     "text": "ear pain"
+    },
+    {
+     "id": "hoarse_voice",
+     "label": "Hoarse voice",
+     "text": "hoarse voice"
+    },
+    {
+     "id": "wheezing",
+     "label": "Wheezing",
+     "text": "wheezing"
+    }
+   ]
+  },
+  {
+   "title": "General",
+   "symptoms": [
+    {
+     "id": "fever",
+     "label": "Fever",
+     "text": "fever"
+    },
+    {
+     "id": "tired",
+     "label": "Tired",
+     "text": "tiredness"
+    },
+    {
+     "id": "headache",
+     "label": "Headache",
+     "text": "headache"
+    },
+    {
+     "id": "poor_appetite",
+     "label": "Poor appetite",
+     "text": "poor appetite"
+    },
+    {
+     "id": "muscle_aches",
+     "label": "Muscle aches",
+     "text": "muscle aches"
+    },
+    {
+     "id": "chills",
+     "label": "Chills",
+     "text": "chills"
+    }
+   ]
+  },
+  {
+   "title": "Tummy",
+   "symptoms": [
+    {
+     "id": "tummy_pain",
+     "label": "Tummy pain",
+     "text": "tummy pain"
+    },
+    {
+     "id": "vomiting",
+     "label": "Vomiting",
+     "text": "vomiting"
+    },
+    {
+     "id": "diarrhoea",
+     "label": "Diarrhoea",
+     "text": "diarrhoea"
+    },
+    {
+     "id": "constipation",
+     "label": "Constipation",
+     "text": "constipation"
+    }
+   ]
+  },
+  {
+   "title": "Skin",
+   "symptoms": [
+    {
+     "id": "rash",
+     "label": "Rash",
+     "text": "rash"
+    },
+    {
+     "id": "itching",
+     "label": "Itching",
+     "text": "itching"
+    },
+    {
+     "id": "swelling",
+     "label": "Swelling",
+     "text": "swelling"
+    },
+    {
+     "id": "dry_patches",
+     "label": "Dry patches",
+     "text": "dry patches"
+    }
+   ]
+  }
+ ],
+ "danger_signs": [
+  "Struggling to breathe",
+  "Blue, grey or very pale lips or skin",
+  "A rash that does not fade when pressed",
+  "A seizure",
+  "Very hard to wake or confused",
+  "A stiff neck with fever"
+ ],
+ "questions": [
+  {
+   "id": "rash_fades",
+   "text": "Press the side of a clear glass on the rash. Does it fade?",
+   "help": "A rash that does not fade can be an emergency.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes, it fades"
+    },
+    {
+     "value": "no",
+     "label": "No, it stays"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "rash"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "breathing_fast",
+   "text": "Is breathing faster than usual, or do the ribs pull in?",
+   "help": "Fast breathing can mean that the lungs are working too hard.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "wheezing"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "breathing_fast_infant",
+   "text": "Is breathing faster than usual, or do the ribs pull in?",
+   "help": "Coughs can affect breathing more quickly in children under two.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "cough"
+   ],
+   "max_age_months": 24
+  },
+  {
+   "id": "sudden_onset",
+   "text": "Did the fever come on suddenly, within a few hours?",
+   "help": "A sudden start is more typical of flu than of a cold.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "fever"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "swallowing",
+   "text": "Does it hurt to swallow?",
+   "help": "Helps separate a cold from a throat infection.",
+   "options": [
+    {
+     "value": "a_lot",
+     "label": "A lot"
+    },
+    {
+     "value": "a_little",
+     "label": "A little"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    }
+   ],
+   "any_symptom": [
+    "sore_throat"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "barking_cough",
+   "text": "Does the cough sound like a bark?",
+   "help": "A barking cough with a hoarse voice can point to croup.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "hoarse_voice"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "ear_discharge",
+   "text": "Is any fluid coming out of the ear?",
+   "help": "Fluid can mean that the eardrum has burst.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "ear_pain"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "keeps_fluids",
+   "text": "Can {name} keep small sips of water down?",
+   "help": "Vomiting every drink quickly leads to dehydration.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "vomiting"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "blood_in_stool",
+   "text": "Is there blood in the stool?",
+   "help": "Blood needs to be checked by a doctor the same day.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "diarrhoea"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "severe_pain",
+   "text": "Is the pain severe, or in one exact spot?",
+   "help": "Strong pain in one place needs an examination.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "tummy_pain"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "new_product",
+   "text": "Has the skin touched anything new, such as soap, a plant or metal?",
+   "help": "New contacts can irritate the skin.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "rash",
+    "itching",
+    "dry_patches"
+   ],
+   "max_age_months": null
+  },
+  {
+   "id": "drinking",
+   "text": "Is {name} drinking and peeing as usual?",
+   "help": "Shows whether there is a risk of dehydration.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "less",
+     "label": "Less than usual"
+    },
+    {
+     "value": "hardly",
+     "label": "Hardly at all"
+    }
+   ],
+   "any_symptom": null,
+   "max_age_months": null
+  },
+  {
+   "id": "contact",
+   "text": "Has anyone near {object} been ill this week?",
+   "help": "Family and kindergarten contacts raise the chance of a virus.",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Yes"
+    },
+    {
+     "value": "no",
+     "label": "No"
+    },
+    {
+     "value": "unsure",
+     "label": "Not sure"
+    }
+   ],
+   "any_symptom": [
+    "fever",
+    "cough",
+    "runny_nose",
+    "sore_throat",
+    "vomiting",
+    "diarrhoea"
+   ],
+   "max_age_months": null
+  }
+ ],
+ "answer_texts": {
+  "sudden_onset=yes": "a sudden start",
+  "sudden_onset=no": "a gradual start",
+  "swallowing=a_lot": "painful swallowing",
+  "barking_cough=yes": "a barking cough",
+  "breathing_fast=yes": "fast breathing",
+  "breathing_fast_infant=yes": "fast breathing",
+  "ear_discharge=yes": "fluid from the ear",
+  "contact=yes": "contact with someone ill",
+  "new_product=yes": "contact with something new"
+ },
+ "conditions": [
+  {
+   "id": "cold",
+   "name": "Common cold",
+   "icd10": "J06.9",
+   "weights": {
+    "runny_nose": 4,
+    "cough": 3,
+    "sore_throat": 2,
+    "sudden_onset=no": 2,
+    "contact=yes": 1
+   },
+   "against": {
+    "swallowing=a_lot": [
+     2,
+     "swallowing is very painful"
+    ],
+    "sudden_onset=yes": [
+     2,
+     "it started suddenly"
+    ]
+   },
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "runny_nose",
+    "cough",
+    "sore_throat"
+   ]
+  },
+  {
+   "id": "influenza",
+   "name": "Influenza",
+   "icd10": "J11",
+   "weights": {
+    "fever": 4,
+    "sudden_onset=yes": 4,
+    "muscle_aches": 3,
+    "chills": 2,
+    "tired": 2,
+    "headache": 1,
+    "cough": 1,
+    "contact=yes": 1
+   },
+   "against": {
+    "sudden_onset=no": [
+     1,
+     "it did not start suddenly"
+    ]
+   },
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "fever"
+   ]
+  },
+  {
+   "id": "strep",
+   "name": "Strep throat",
+   "icd10": "J02.0",
+   "weights": {
+    "sore_throat": 3,
+    "swallowing=a_lot": 4,
+    "fever": 2,
+    "headache": 1
+   },
+   "against": {
+    "cough": [
+     1,
+     "a cough is not typical"
+    ],
+    "runny_nose": [
+     1,
+     "a runny nose is not typical"
+    ]
+   },
+   "min_age_months": 36,
+   "max_age_months": 216,
+   "requires_any": [
+    "sore_throat"
+   ]
+  },
+  {
+   "id": "otitis",
+   "name": "Middle ear infection",
+   "icd10": "H66.9",
+   "weights": {
+    "ear_pain": 6,
+    "ear_discharge=yes": 3,
+    "fever": 2,
+    "runny_nose": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "ear_pain"
+   ]
+  },
+  {
+   "id": "croup",
+   "name": "Croup",
+   "icd10": "J05.0",
+   "weights": {
+    "hoarse_voice": 4,
+    "barking_cough=yes": 5,
+    "cough": 2,
+    "runny_nose": 1
+   },
+   "against": {
+    "barking_cough=no": [
+     3,
+     "the cough does not sound like a bark"
+    ]
+   },
+   "min_age_months": 3,
+   "max_age_months": 72,
+   "requires_any": [
+    "hoarse_voice"
+   ]
+  },
+  {
+   "id": "bronchiolitis",
+   "name": "Bronchiolitis",
+   "icd10": "J21.9",
+   "weights": {
+    "wheezing": 4,
+    "cough": 3,
+    "runny_nose": 2,
+    "breathing_fast=yes": 2,
+    "breathing_fast_infant=yes": 2,
+    "poor_appetite": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 24,
+   "requires_any": [
+    "wheezing"
+   ]
+  },
+  {
+   "id": "viral_wheeze",
+   "name": "Viral wheeze or asthma",
+   "icd10": "J45.9",
+   "weights": {
+    "wheezing": 6,
+    "cough": 3,
+    "breathing_fast=yes": 2,
+    "condition:asthma": 3
+   },
+   "against": {},
+   "min_age_months": 24,
+   "max_age_months": 216,
+   "requires_any": [
+    "wheezing"
+   ]
+  },
+  {
+   "id": "pneumonia",
+   "name": "Pneumonia",
+   "icd10": "J18.9",
+   "weights": {
+    "breathing_fast=yes": 5,
+    "breathing_fast_infant=yes": 5,
+    "cough": 3,
+    "fever": 3,
+    "tired": 1,
+    "poor_appetite": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "breathing_fast=yes",
+    "breathing_fast_infant=yes"
+   ]
+  },
+  {
+   "id": "gastroenteritis",
+   "name": "Gastroenteritis",
+   "icd10": "A09",
+   "weights": {
+    "diarrhoea": 5,
+    "vomiting": 4,
+    "tummy_pain": 2,
+    "contact=yes": 1,
+    "fever": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "diarrhoea",
+    "vomiting"
+   ]
+  },
+  {
+   "id": "constipation",
+   "name": "Constipation",
+   "icd10": "K59.0",
+   "weights": {
+    "constipation": 7,
+    "tummy_pain": 2,
+    "poor_appetite": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "constipation"
+   ]
+  },
+  {
+   "id": "chickenpox",
+   "name": "Chickenpox",
+   "icd10": "B01.9",
+   "weights": {
+    "rash": 4,
+    "itching": 3,
+    "fever": 3,
+    "contact=yes": 2,
+    "tired": 1
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "rash"
+   ]
+  },
+  {
+   "id": "contact_dermatitis",
+   "name": "Contact dermatitis",
+   "icd10": "L25.9",
+   "weights": {
+    "rash": 2,
+    "itching": 3,
+    "new_product=yes": 5
+   },
+   "against": {
+    "fever": [
+     3,
+     "a fever makes it less likely"
+    ],
+    "new_product=no": [
+     2,
+     "there was no new contact"
+    ]
+   },
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "rash",
+    "itching"
+   ]
+  },
+  {
+   "id": "eczema",
+   "name": "Eczema (atopic dermatitis)",
+   "icd10": "L20.9",
+   "weights": {
+    "dry_patches": 5,
+    "itching": 4,
+    "rash": 1
+   },
+   "against": {
+    "fever": [
+     3,
+     "a fever makes it less likely"
+    ]
+   },
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "dry_patches",
+    "itching"
+   ]
+  },
+  {
+   "id": "hives",
+   "name": "Hives",
+   "icd10": "L50.9",
+   "weights": {
+    "swelling": 4,
+    "itching": 4,
+    "rash": 3
+   },
+   "against": {},
+   "min_age_months": 0,
+   "max_age_months": 216,
+   "requires_any": [
+    "swelling"
+   ]
+  }
+ ],
+ "urgency_rules": [
+  {
+   "when": [
+    "age<3",
+    "temp>=38"
+   ],
+   "level": "emergency",
+   "reason": "A temperature of 38 °C or more under 3 months",
+   "source": "NICE NG143"
+  },
+  {
+   "when": [
+    "temp<36"
+   ],
+   "level": "emergency",
+   "reason": "A temperature below 36 °C",
+   "source": "Project knowledge base"
+  },
+  {
+   "when": [
+    "rash_fades=no"
+   ],
+   "level": "emergency",
+   "reason": "A rash that does not fade when pressed",
+   "source": "NICE NG143, NG240"
+  },
+  {
+   "when": [
+    "rash_fades=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear whether the rash fades",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "age<3"
+   ],
+   "level": "today",
+   "reason": "Any illness under 3 months",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "age<6",
+    "temp>=39"
+   ],
+   "level": "today",
+   "reason": "A temperature of 39 °C or more under 6 months",
+   "source": "NICE NG143"
+  },
+  {
+   "when": [
+    "breathing_fast=yes"
+   ],
+   "level": "today",
+   "reason": "Fast breathing",
+   "source": "NICE NG143"
+  },
+  {
+   "when": [
+    "breathing_fast=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear whether breathing is fast",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "breathing_fast_infant=yes"
+   ],
+   "level": "today",
+   "reason": "Fast breathing",
+   "source": "NICE NG143"
+  },
+  {
+   "when": [
+    "breathing_fast_infant=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear whether breathing is fast",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "drinking=less"
+   ],
+   "level": "today",
+   "reason": "Drinking or peeing less than usual",
+   "source": "NICE NG143"
+  },
+  {
+   "when": [
+    "drinking=hardly"
+   ],
+   "level": "today",
+   "reason": "Hardly drinking or peeing",
+   "source": "NICE CG84"
+  },
+  {
+   "when": [
+    "keeps_fluids=no"
+   ],
+   "level": "today",
+   "reason": "Cannot keep fluids down",
+   "source": "NICE CG84"
+  },
+  {
+   "when": [
+    "keeps_fluids=unsure"
+   ],
+   "level": "today",
+   "reason": "It is not clear whether fluids stay down",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "blood_in_stool=yes"
+   ],
+   "level": "today",
+   "reason": "Blood in the stool",
+   "source": "NICE CG84"
+  },
+  {
+   "when": [
+    "severe_pain=yes"
+   ],
+   "level": "today",
+   "reason": "Severe or localized tummy pain",
+   "source": "NICE CG84"
+  },
+  {
+   "when": [
+    "ear_pain"
+   ],
+   "level": "today",
+   "reason": "Ear pain",
+   "source": "WHO IMCI"
+  },
+  {
+   "when": [
+    "wheezing"
+   ],
+   "level": "today",
+   "reason": "Wheezing",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "fever",
+    "duration=4_plus"
+   ],
+   "level": "today",
+   "reason": "A fever for 4 days or more",
+   "source": "NICE NG143, applied one day early"
+  },
+  {
+   "when": [
+    "fever",
+    "condition:immunity"
+   ],
+   "level": "today",
+   "reason": "A fever with weak immunity",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "fever",
+    "condition:heart"
+   ],
+   "level": "today",
+   "reason": "A fever with a heart condition",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "fever"
+   ],
+   "level": "soon",
+   "reason": "A fever",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "duration=4_plus"
+   ],
+   "level": "soon",
+   "reason": "Symptoms for 4 days or more",
+   "source": "Team safety assumption"
+  },
+  {
+   "when": [
+    "rash"
+   ],
+   "level": "soon",
+   "reason": "A rash",
+   "source": "Team safety assumption"
+  }
+ ],
+ "skin": {
+  "features": [
+   {
+    "id": "where",
+    "label": "Where",
+    "options": [
+     [
+      "elbow_knee",
+      "Inside the elbow or knee"
+     ],
+     [
+      "face_mouth",
+      "Face or around the mouth"
+     ],
+     [
+      "body",
+      "Chest, back or tummy"
+     ],
+     [
+      "hands_arms",
+      "Hands or arms"
+     ],
+     [
+      "scalp",
+      "Scalp"
+     ],
+     [
+      "all_over",
+      "All over"
+     ]
+    ]
+   },
+   {
+    "id": "color",
+    "label": "Color",
+    "options": [
+     [
+      "pink",
+      "Pink or red"
+     ],
+     [
+      "dark_center",
+      "Darker in the center"
+     ],
+     [
+      "pale_center",
+      "Paler in the center"
+     ],
+     [
+      "yellow_crust",
+      "Yellow or golden crust"
+     ]
+    ]
+   },
+   {
+    "id": "surface",
+    "label": "Surface",
+    "options": [
+     [
+      "dry",
+      "Dry, with fine lines"
+     ],
+     [
+      "bumps",
+      "Raised bumps"
+     ],
+     [
+      "blisters",
+      "Small blisters"
+     ],
+     [
+      "crust",
+      "Wet or crusty"
+     ],
+     [
+      "smooth",
+      "Smooth"
+     ]
+    ]
+   },
+   {
+    "id": "edges",
+    "label": "Edges",
+    "options": [
+     [
+      "soft",
+      "Soft, no clear edge"
+     ],
+     [
+      "ring",
+      "A clear ring"
+     ],
+     [
+      "sharp",
+      "Sharp, matches what touched it"
+     ],
+     [
+      "spots",
+      "Separate spots"
+     ]
+    ]
+   },
+   {
+    "id": "itch",
+    "label": "Itch",
+    "options": [
+     [
+      "yes",
+      "It itches"
+     ],
+     [
+      "no",
+      "No itch"
+     ],
+     [
+      "unsure",
+      "Not sure"
+     ]
+    ]
+   }
+  ],
+  "conditions": [
+   {
+    "id": "eczema",
+    "name": "Eczema (atopic dermatitis)",
+    "icd10": "L20.9",
+    "weights": {
+     "where=elbow_knee": 3,
+     "surface=dry": 4,
+     "edges=soft": 3,
+     "itch=yes": 2,
+     "color=pink": 1,
+     "color=dark_center": 1
+    }
+   },
+   {
+    "id": "contact_dermatitis",
+    "name": "Contact dermatitis",
+    "icd10": "L25.9",
+    "weights": {
+     "edges=sharp": 5,
+     "itch=yes": 2,
+     "where=hands_arms": 2,
+     "color=pink": 1,
+     "surface=dry": 1,
+     "surface=blisters": 1,
+     "edges=soft": 1
+    }
+   },
+   {
+    "id": "ringworm",
+    "name": "Ringworm",
+    "icd10": "B35.4",
+    "weights": {
+     "edges=ring": 6,
+     "color=pale_center": 4,
+     "surface=dry": 1,
+     "itch=yes": 1,
+     "where=scalp": 1
+    }
+   },
+   {
+    "id": "hives",
+    "name": "Hives",
+    "icd10": "L50.9",
+    "weights": {
+     "surface=bumps": 4,
+     "itch=yes": 3,
+     "where=all_over": 2,
+     "where=body": 1,
+     "color=pale_center": 1
+    }
+   },
+   {
+    "id": "impetigo",
+    "name": "Impetigo",
+    "icd10": "L01.0",
+    "weights": {
+     "color=yellow_crust": 5,
+     "surface=crust": 4,
+     "where=face_mouth": 3
+    }
+   },
+   {
+    "id": "chickenpox",
+    "name": "Chickenpox",
+    "icd10": "B01.9",
+    "weights": {
+     "surface=blisters": 5,
+     "edges=spots": 3,
+     "where=all_over": 2,
+     "where=body": 2,
+     "itch=yes": 1
+    }
+   }
+  ]
+ }
+}
